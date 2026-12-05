@@ -3,96 +3,187 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RCasas - Control Multi-Edificio</title>
+    <title>RCasas - Residencial Lit 280</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Cliente de Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        .text-gold { color: #d4af37; }
+        .bg-gold { background-color: #d4af37; }
+        .border-gold { border-color: #d4af37; }
+        .bg-dark-blue { background-color: #0b1329; }
+    </style>
 </head>
-<body class="bg-slate-100 min-h-screen flex flex-col justify-between">
+<body class="bg-slate-950 min-h-screen flex flex-col justify-between text-slate-100">
 
-    <!-- Encabezado y Pestañas -->
-    <header class="bg-white shadow-md">
-        <div class="max-w-md mx-auto px-4 pt-4 text-center">
-            <h1 class="text-lg font-bold text-slate-800" id="titulo-sistema">RCasas - Asistencia</h1>
+    <!-- Encabezado con Identidad Visual Corporativa -->
+    <header class="bg-slate-900 border-b border-amber-500/30 shadow-xl">
+        <div class="max-w-md mx-auto px-4 py-3 text-center space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-600 to-amber-800 shadow-inner border border-amber-200/40 text-slate-950 font-black text-lg tracking-tighter">
+                        RC
+                    </div>
+                    <div class="text-left">
+                        <h1 class="text-base font-bold tracking-wide text-amber-400" id="titulo-sistema">RCasas - Asistencia</h1>
+                        <p class="text-[10px] uppercase tracking-wider text-slate-200 font-bold">Residencial Lit 280</p>
+                        <p class="text-[8px] uppercase tracking-widest text-slate-400 font-semibold">Gestión Residencial</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TARJETAS DE KPI / RESUMEN EN VIVO -->
+            <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-800/80">
+                <div class="bg-slate-950/80 border border-slate-800 p-2 rounded-xl text-center">
+                    <div class="text-[9px] uppercase font-bold text-slate-400">Personal</div>
+                    <div id="kpi-personal" class="text-sm font-extrabold text-amber-400">0</div>
+                    <div class="text-[8px] text-slate-500">en turno</div>
+                </div>
+                <div class="bg-slate-950/80 border border-slate-800 p-2 rounded-xl text-center">
+                    <div class="text-[9px] uppercase font-bold text-slate-400">Visitas</div>
+                    <div id="kpi-visitas" class="text-sm font-extrabold text-blue-400">0</div>
+                    <div class="text-[8px] text-slate-500">en edificio</div>
+                </div>
+                <div class="bg-slate-950/80 border border-slate-800 p-2 rounded-xl text-center">
+                    <div class="text-[9px] uppercase font-bold text-slate-400">Paquetes</div>
+                    <div id="kpi-paquetes" class="text-sm font-extrabold text-emerald-400">0</div>
+                    <div class="text-[8px] text-slate-500">por entregar</div>
+                </div>
+            </div>
         </div>
-        <div class="flex border-b mt-3 max-w-md mx-auto overflow-x-auto">
-            <button onclick="cambiarTab('asistencia')" id="btn-asistencia" class="flex-1 py-3 text-xs font-semibold text-blue-600 border-b-2 border-blue-600 transition">Asistencia</button>
-            <button onclick="cambiarTab('accesos')" id="btn-accesos" class="flex-1 py-3 text-xs font-semibold text-gray-500 hover:text-slate-800 transition">Accesos</button>
-            <button onclick="cambiarTab('paquetes')" id="btn-paquetes" class="flex-1 py-3 text-xs font-semibold text-gray-500 hover:text-slate-800 transition">Paquetes</button>
-            <button onclick="cambiarTab('trabajadores')" id="btn-trabajadores" class="flex-1 py-3 text-xs font-semibold text-gray-500 hover:text-slate-800 transition">Personal 🔒</button>
-            <button onclick="cambiarTab('historial')" id="btn-historial" class="flex-1 py-3 text-xs font-semibold text-gray-500 hover:text-slate-800 transition">Historial 🔒</button>
+        
+        <!-- Pestañas de Navegación -->
+        <div class="flex border-t border-slate-800 max-w-md mx-auto overflow-x-auto bg-slate-900/50">
+            <button onclick="cambiarTab('asistencia')" id="btn-asistencia" class="relative flex-1 py-3 text-xs font-semibold text-amber-400 border-b-2 border-amber-400 transition whitespace-nowrap px-2">
+                Asistencia
+                <span id="badge-asistencia" class="absolute top-1 right-1 bg-red-600 text-white text-[9px] font-bold px-1 rounded-full hidden">0</span>
+            </button>
+            <button onclick="cambiarTab('accesos')" id="btn-accesos" class="relative flex-1 py-3 text-xs font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap px-2">
+                Accesos
+                <span id="badge-accesos" class="absolute top-1 right-1 bg-red-600 text-white text-[9px] font-bold px-1 rounded-full hidden">0</span>
+            </button>
+            <button onclick="cambiarTab('paquetes')" id="btn-paquetes" class="relative flex-1 py-3 text-xs font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap px-2">
+                Paquetes
+                <span id="badge-paquetes" class="absolute top-1 right-1 bg-red-600 text-white text-[9px] font-bold px-1 rounded-full hidden">0</span>
+            </button>
+            <button onclick="cambiarTab('ocurrencias')" id="btn-ocurrencias" class="flex-1 py-3 text-xs font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap px-2">Novedades</button>
+            <button onclick="cambiarTab('trabajadores')" id="btn-trabajadores" class="flex-1 py-3 text-xs font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap px-2">Personal 🔒</button>
+            <button onclick="cambiarTab('historial')" id="btn-historial" class="flex-1 py-3 text-xs font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap px-2">Historial 🔒</button>
         </div>
     </header>
 
     <!-- Contenido Principal -->
     <main class="p-4 max-w-md mx-auto w-full flex-grow">
-        <div class="bg-white p-6 rounded-xl shadow-md space-y-4">
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-2xl space-y-4">
             
             <!-- SECCIÓN 1: ASISTENCIA -->
-            <form id="formAsistencia" onsubmit="registrarAsistencia(event)" class="space-y-3">
-                <h2 class="text-md font-bold text-slate-700 border-b pb-2">Control de Asistencia del Personal</h2>
+            <div id="formAsistencia" class="space-y-3">
+                <h2 class="text-md font-bold text-amber-400 border-b border-slate-800 pb-2">Control de Asistencia del Personal</h2>
                 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-600 uppercase">Acción</label>
-                    <select id="asis-accion" class="w-full mt-1 p-2 border rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="INGRESO">INGRESO</option>
-                        <option value="SALIDA">SALIDA</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 uppercase">Seleccionar Trabajador</label>
-                    <select id="asis-trabajador-select" onchange="completarDatosAsistencia()" class="w-full mt-1 p-2 border rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="">Cargando personal...</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 uppercase">N° de Documento / Pasaporte</label>
-                    <input type="text" id="asis-documento" required readonly class="w-full mt-1 p-2 border rounded-lg bg-gray-50 text-gray-600 outline-none" placeholder="DNI del trabajador">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 uppercase">Nombres y Apellidos</label>
-                    <input type="text" id="asis-nombre" required readonly class="w-full mt-1 p-2 border rounded-lg bg-gray-50 text-gray-600 outline-none" placeholder="Nombres completos">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 uppercase">Cargo / Área</label>
-                    <input type="text" id="asis-cargo" required readonly class="w-full mt-1 p-2 border rounded-lg bg-gray-50 text-gray-600 outline-none" placeholder="Cargo">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 uppercase">Turno</label>
-                    <select id="asis-turno" class="w-full mt-1 p-2 border rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="DIA">Día</option>
-                        <option value="NOCHE">Noche</option>
-                    </select>
-                </div>
-
-                <button type="submit" class="w-full bg-slate-800 text-white font-semibold p-3 rounded-lg hover:bg-slate-900 transition shadow-md mt-4">
-                    Registrar Asistencia
-                </button>
-            </form>
-
-            <!-- SECCIÓN 2: ACCESOS -->
-            <div id="formAccesos" class="space-y-3 hidden">
-                <h2 class="text-md font-bold text-slate-700 border-b pb-2">Registro de Accesos</h2>
-                
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 uppercase">Acción</label>
-                    <select id="acc-accion" onchange="alternarModoAcceso()" class="w-full mt-1 p-2 border rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="INGRESO">INGRESO</option>
-                        <option value="SALIDA">SALIDA</option>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase">Acción de Asistencia</label>
+                    <select id="asis-modo" onchange="alternarModoAsistencia()" class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
+                        <option value="INGRESO">Registrar Ingreso</option>
+                        <option value="SALIDA">Registrar Salida</option>
                     </select>
                 </div>
 
                 <!-- FORMULARIO DE INGRESO -->
+                <form id="subFormIngresoAsis" onsubmit="registrarAsistenciaIngreso(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Seleccionar Trabajador (Solo Activos)</label>
+                        <select id="asis-trabajador-select" onchange="completarDatosAsistencia()" class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="">Cargando personal activo...</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">N° de Documento / Pasaporte</label>
+                        <input type="text" id="asis-documento" required readonly class="w-full mt-1 p-2.5 border border-slate-800 rounded-lg bg-slate-950/50 text-slate-400 outline-none" placeholder="DNI del trabajador">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Nombres y Apellidos</label>
+                        <input type="text" id="asis-nombre" required readonly class="w-full mt-1 p-2.5 border border-slate-800 rounded-lg bg-slate-950/50 text-slate-400 outline-none" placeholder="Nombres completos">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Cargo / Área</label>
+                        <input type="text" id="asis-cargo" required readonly class="w-full mt-1 p-2.5 border border-slate-800 rounded-lg bg-slate-950/50 text-slate-400 outline-none" placeholder="Cargo">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Turno</label>
+                        <select id="asis-turno" class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="MAÑANA">Mañana</option>
+                            <option value="TARDE">Tarde</option>
+                            <option value="NOCHE">Noche</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold p-3 rounded-lg hover:from-amber-400 hover:to-amber-500 transition shadow-lg mt-4">
+                        Registrar Ingreso de Asistencia
+                    </button>
+                </form>
+
+                <!-- FORMULARIO DE SALIDA -->
+                <form id="subFormSalidaAsis" onsubmit="registrarAsistenciaSalida(event)" class="space-y-3 hidden">
+                    <div>
+                        <label class="block text-xs font-bold text-amber-400 uppercase">Seleccionar Trabajador (Solo Ingresos de Hoy)</label>
+                        <select id="asis-salida-trabajador-select" onchange="completarDatosAsistenciaSalida()" class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="">Sin turnos abiertos hoy</option>
+                        </select>
+                    </div>
+
+                    <input type="hidden" id="asis-salida-id-ingreso">
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">N° de Documento / Pasaporte</label>
+                        <input type="text" id="asis-sal-documento" required readonly class="w-full mt-1 p-2.5 border border-slate-800 rounded-lg bg-slate-950/50 text-slate-400 outline-none" placeholder="DNI del trabajador">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Nombres y Apellidos</label>
+                        <input type="text" id="asis-sal-nombre" required readonly class="w-full mt-1 p-2.5 border border-slate-800 rounded-lg bg-slate-950/50 text-slate-400 outline-none" placeholder="Nombres completos">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Cargo / Área</label>
+                        <input type="text" id="asis-sal-cargo" required readonly class="w-full mt-1 p-2.5 border border-slate-800 rounded-lg bg-slate-950/50 text-slate-400 outline-none" placeholder="Cargo">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Turno</label>
+                        <select id="asis-sal-turno" class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="MAÑANA">Mañana</option>
+                            <option value="TARDE">Tarde</option>
+                            <option value="NOCHE">Noche</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="w-full bg-red-600 text-white font-bold p-3 rounded-lg hover:bg-red-500 transition shadow-lg mt-4 text-xs">
+                        Confirmar Salida del Trabajador
+                    </button>
+                </form>
+            </div>
+
+            <!-- SECCIÓN 2: ACCESOS -->
+            <div id="formAccesos" class="space-y-3 hidden">
+                <h2 class="text-md font-bold text-amber-400 border-b border-slate-800 pb-2">Registro de Accesos</h2>
+                
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase">Acción</label>
+                    <select id="acc-accion" onchange="alternarModoAcceso()" class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
+                        <option value="INGRESO">INGRESO</option>
+                        <option value="SALIDA">SALIDA</option>
+                    </select>
+                </div>
+
                 <form id="subFormIngreso" onsubmit="registrarIngresoAcceso(event)" class="space-y-3">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">Tipo de Persona</label>
-                        <select id="acc-tipoPersona" class="w-full mt-1 p-2 border rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Tipo de Persona</label>
+                        <select id="acc-tipoPersona" class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
                             <option value="Visita">Visita</option>
                             <option value="Proveedor">Proveedor</option>
                             <option value="Propietario">Propietario</option>
@@ -102,61 +193,76 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">N° de Documento / Pasaporte</label>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">N° de Documento / Pasaporte</label>
                         <div class="flex gap-2 mt-1">
-                            <input type="text" id="acc-documento" required class="w-full p-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" placeholder="DNI, Pasaporte o Carné">
-                            <button type="button" onclick="consultarAPI('acc')" class="bg-blue-600 text-white px-4 rounded-lg text-sm font-semibold hover:bg-blue-700 transition">Buscar DNI</button>
+                            <input type="text" id="acc-documento" required class="w-full p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500" placeholder="DNI, Pasaporte o Carné">
+                            <button type="button" onclick="consultarAPI('acc')" class="bg-amber-500 text-slate-950 px-4 rounded-lg text-sm font-bold hover:bg-amber-400 transition">Buscar</button>
                         </div>
-                        <span class="text-[10px] text-gray-500 mt-1 block">Si no es DNI (extranjero), escriba el documento y el nombre manualmente.</span>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">Nombres y Apellidos</label>
-                        <input type="text" id="acc-nombre" required class="w-full mt-1 p-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nombres completos">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Nombres y Apellidos</label>
+                        <input type="text" id="acc-nombre" required class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500" placeholder="Nombres completos">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">Departamento / Área Destino</label>
-                        <select id="acc-destino" required class="w-full mt-1 p-2 border rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Departamento / Área Destino</label>
+                        <select id="acc-destino" required class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
                             <option value="">Cargando departamentos...</option>
                         </select>
                     </div>
 
-                    <button type="submit" class="w-full bg-slate-800 text-white font-semibold p-3 rounded-lg hover:bg-slate-900 transition shadow-md mt-4">
+                    <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold p-3 rounded-lg hover:from-amber-400 hover:to-amber-500 transition shadow-lg mt-4">
                         Registrar Ingreso
                     </button>
                 </form>
 
-                <!-- SECCIÓN DE SALIDA -->
                 <div id="subFormSalida" class="space-y-3 hidden">
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">Seleccione persona que aún no sale</label>
-                        <select id="selectSalidaActiva" onchange="completarDatosSalidaAcceso()" class="w-full mt-1 p-2 border rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="">Cargando personas...</option>
+                    <p class="text-xs text-slate-400 font-medium">Seleccione la persona según el día de ingreso:</p>
+                    
+                    <div class="border border-slate-800 p-2.5 rounded-lg bg-slate-950/50 space-y-1">
+                        <label class="block text-xs font-bold text-amber-400 uppercase">📅 HOY</label>
+                        <select id="selectSalidaHoy" onchange="seleccionarSalida('Hoy')" class="w-full p-2 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="">Sin registros hoy</option>
                         </select>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">Tipo de Persona</label>
-                        <input type="text" id="sal-tipoPersona" readonly class="w-full mt-1 p-2 border rounded-lg bg-gray-50 text-gray-600 outline-none">
+                    <div class="border border-slate-800 p-2.5 rounded-lg bg-slate-950/50 space-y-1">
+                        <label class="block text-xs font-bold text-amber-400 uppercase">📅 AYER</label>
+                        <select id="selectSalidaAyer" onchange="seleccionarSalida('Ayer')" class="w-full p-2 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="">Sin registros ayer</option>
+                        </select>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">N° de Documento</label>
-                        <input type="text" id="sal-documento" readonly class="w-full mt-1 p-2 border rounded-lg bg-gray-50 text-gray-600 outline-none">
+                    <div class="border border-slate-800 p-2.5 rounded-lg bg-slate-950/50 space-y-1">
+                        <label class="block text-xs font-bold text-amber-400 uppercase">📅 ANTEAYER</label>
+                        <select id="selectSalidaAnteayer" onchange="seleccionarSalida('Anteayer')" class="w-full p-2 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="">Sin registros de anteayer</option>
+                        </select>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">Nombres y Apellidos</label>
-                        <input type="text" id="sal-nombre" readonly class="w-full mt-1 p-2 border rounded-lg bg-gray-50 text-gray-600 outline-none">
+                    <div class="space-y-2 pt-2 border-t border-slate-800">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase">Tipo de Persona</label>
+                            <input type="text" id="sal-tipoPersona" readonly class="w-full mt-1 p-2 border border-slate-800 rounded-lg bg-slate-950/50 text-slate-400 text-xs outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase">N° de Documento</label>
+                            <input type="text" id="sal-documento" readonly class="w-full mt-1 p-2 border border-slate-800 rounded-lg bg-slate-950/50 text-slate-400 text-xs outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase">Nombres y Apellidos</label>
+                            <input type="text" id="sal-nombre" readonly class="w-full mt-1 p-2 border border-slate-800 rounded-lg bg-slate-950/50 text-slate-400 text-xs outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase">Departamento Destino</label>
+                            <input type="text" id="sal-destino" readonly class="w-full mt-1 p-2 border border-slate-800 rounded-lg bg-slate-950/50 text-slate-400 text-xs outline-none">
+                        </div>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">Departamento Destino</label>
-                        <input type="text" id="sal-destino" readonly class="w-full mt-1 p-2 border rounded-lg bg-gray-50 text-gray-600 outline-none">
-                    </div>
+                    <input type="hidden" id="selectSalidaActiva">
 
-                    <button type="button" onclick="registrarSalidaSeleccionada()" class="w-full bg-red-600 text-white font-semibold p-3 rounded-lg hover:bg-red-700 transition shadow-md mt-4">
+                    <button type="button" onclick="registrarSalidaSeleccionada()" class="w-full bg-red-600 text-white font-bold p-3 rounded-lg hover:bg-red-500 transition shadow-lg mt-4 text-xs">
                         Marcar Salida de la Persona
                     </button>
                 </div>
@@ -164,38 +270,37 @@
 
             <!-- SECCIÓN 3: PAQUETES -->
             <div id="formPaquetes" class="space-y-3 hidden">
-                <h2 class="text-md font-bold text-slate-700 border-b pb-2">Gestión de Paquetes</h2>
+                <h2 class="text-md font-bold text-amber-400 border-b border-slate-800 pb-2">Gestión de Paquetes</h2>
                 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-600 uppercase">Acción de Paquete</label>
-                    <select id="paq-accion-modo" onchange="alternarModoPaquete()" class="w-full mt-1 p-2 border rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase">Acción de Paquete</label>
+                    <select id="paq-accion-modo" onchange="alternarModoPaquete()" class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
                         <option value="REGISTRO">Registrar Recepción</option>
                         <option value="ENTREGA">Entregar al Residente</option>
                     </select>
                 </div>
 
-                <!-- SUBFORMULARIO 1: REGISTRAR LLEGADA DE PAQUETE -->
                 <form id="subFormRegPaquete" onsubmit="registrarPaquete(event)" class="space-y-3">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">N° de Departamento</label>
-                        <select id="paq-depto" required class="w-full mt-1 p-2 border rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">N° de Departamento</label>
+                        <select id="paq-depto" required class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
                             <option value="">Cargando departamentos...</option>
                         </select>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">Nombre del Residente (Destinatario)</label>
-                        <input type="text" id="paq-destinatario" required class="w-full mt-1 p-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" placeholder="A quién va dirigido">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Nombre del Residente (Destinatario)</label>
+                        <input type="text" id="paq-destinatario" required class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500" placeholder="A quién va dirigido">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">¿Quién lo deja / Repartidor?</label>
-                        <input type="text" id="paq-repartidor" required class="w-full mt-1 p-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nombre del motorizado">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">¿Quién lo deja / Repartidor?</label>
+                        <input type="text" id="paq-repartidor" required class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500" placeholder="Nombre del motorizado">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">Empresa de Courier / Tienda</label>
-                        <select id="paq-courier" onchange="verificarCourierOtro()" class="w-full mt-1 p-2 border rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Empresa de Courier / Tienda</label>
+                        <select id="paq-courier" onchange="verificarCourierOtro()" class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
                             <option value="Mercado Libre">Mercado Libre</option>
                             <option value="Olva Courier">Olva Courier</option>
                             <option value="Falabella">Falabella</option>
@@ -208,237 +313,371 @@
                     </div>
 
                     <div id="contenedor-otro-courier" class="hidden">
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">Especifique el nombre de la empresa</label>
-                        <input type="text" id="paq-courier-otro" class="w-full mt-1 p-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nombre de la empresa">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Especifique el nombre de la empresa</label>
+                        <input type="text" id="paq-courier-otro" class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500" placeholder="Nombre de la empresa">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">Descripción del Paquete</label>
-                        <input type="text" id="paq-descripcion" required class="w-full mt-1 p-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ej. Caja mediana / Menú / Sobre">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Descripción del Paquete</label>
+                        <input type="text" id="paq-descripcion" required class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500" placeholder="Ej. Caja mediana / Menú / Sobre">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">Recibido por (Trabajador)</label>
-                        <select id="paq-receptor" required class="w-full mt-1 p-2 border rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Recibido por (Trabajador)</label>
+                        <select id="paq-receptor" required class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
                             <option value="">Cargando trabajadores...</option>
                         </select>
                     </div>
 
-                    <button type="submit" class="w-full bg-slate-800 text-white font-semibold p-3 rounded-lg hover:bg-slate-900 transition shadow-md mt-2">
+                    <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold p-3 rounded-lg hover:from-amber-400 hover:to-amber-500 transition shadow-lg mt-2">
                         Registrar Recepción de Paquete
                     </button>
                 </form>
 
-                <!-- SUBFORMULARIO 2: ENTREGAR PAQUETE AL RESIDENTE -->
                 <div id="subFormEntregarPaquete" class="space-y-3 hidden">
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">Paquetes pendientes de entrega</label>
-                        <select id="selectPaquetePendiente" class="w-full mt-1 p-2 border rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="">Cargando paquetes pendientes...</option>
+                    <p class="text-xs text-slate-400 font-medium">Seleccione el paquete según su fecha de recepción:</p>
+
+                    <div class="border border-slate-800 p-2.5 rounded-lg bg-slate-950/50 space-y-1">
+                        <label class="block text-xs font-bold text-amber-400 uppercase">📦 HOY</label>
+                        <select id="selectPaqHoy" onchange="seleccionarPaquetePendiente('Hoy')" class="w-full p-2 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="">Sin paquetes de hoy</option>
                         </select>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">Trabajador que entrega el paquete</label>
-                        <select id="paq-trabajador-entrega" required class="w-full mt-1 p-2 border rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="">Cargando trabajadores...</option>
+                    <div class="border border-slate-800 p-2.5 rounded-lg bg-slate-950/50 space-y-1">
+                        <label class="block text-xs font-bold text-amber-400 uppercase">📦 AYER</label>
+                        <select id="selectPaqAyer" onchange="seleccionarPaquetePendiente('Ayer')" class="w-full p-2 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="">Sin paquetes de ayer</option>
                         </select>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">¿Quién retira / recibe el paquete? (Residente)</label>
-                        <input type="text" id="paq-quien-retira" class="w-full mt-1 p-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nombre del residente que se lleva el paquete">
+                    <div class="border border-slate-800 p-2.5 rounded-lg bg-slate-950/50 space-y-1">
+                        <label class="block text-xs font-bold text-amber-400 uppercase">📦 ANTEAYER Y ANTERIORES</label>
+                        <select id="selectPaqAnteayer" onchange="seleccionarPaquetePendiente('Anteayer')" class="w-full p-2 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 text-xs outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="">Sin paquetes anteriores</option>
+                        </select>
                     </div>
 
-                    <button type="button" onclick="entregarPaqueteSeleccionado()" class="w-full bg-emerald-600 text-white font-semibold p-3 rounded-lg hover:bg-emerald-700 transition shadow-md mt-4">
+                    <input type="hidden" id="selectPaquetePendiente">
+
+                    <div class="space-y-3 pt-2 border-t border-slate-800">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase">Trabajador que entrega el paquete</label>
+                            <select id="paq-trabajador-entrega" required class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="">Cargando trabajadores...</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase">¿Quién retira / recibe el paquete? (Residente)</label>
+                            <input type="text" id="paq-quien-retira" class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500" placeholder="Nombre del residente">
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="entregarPaqueteSeleccionado()" class="w-full bg-emerald-600 text-white font-bold p-3 rounded-lg hover:bg-emerald-500 transition shadow-lg mt-4">
                         Confirmar Entrega de Paquete
                     </button>
                 </div>
             </div>
 
-            <!-- SECCIÓN 4: GESTIÓN DE PERSONAL (PROTEGIDO) -->
+            <!-- SECCIÓN 4: LIBRO DE OCURRENCIAS / NOVEDADES (LIBRE SIN PIN) -->
+            <div id="seccionOcurrencias" class="space-y-3 hidden">
+                <h2 class="text-md font-bold text-amber-400 border-b border-slate-800 pb-2">Libro Digital de Ocurrencias</h2>
+                
+                <form id="formOcurrencia" onsubmit="registrarOcurrencia(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Categoría del Evento</label>
+                        <select id="ocu-categoria" required class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="Mantenimiento">🛠️ Mantenimiento / Servicios</option>
+                            <option value="Seguridad">🔒 Seguridad / Accesos</option>
+                            <option value="Reclamo">⚠️ Reclamo / Incidencia de Residente</option>
+                            <option value="Emergencia">🚨 Emergencia</option>
+                            <option value="General">📝 Novedad General / Turno</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Personal que Reporta</label>
+                        <select id="ocu-reportador" required class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="">Cargando personal...</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Descripción de la Novedad</label>
+                        <textarea id="ocu-descripcion" required rows="3" class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500 text-xs" placeholder="Detalle lo sucedido durante el turno..."></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold p-3 rounded-lg hover:from-amber-400 hover:to-amber-500 transition shadow-lg">
+                        Guardar Novedad en Cuaderno Digital
+                    </button>
+                </form>
+
+                <div class="mt-4 pt-3 border-t border-slate-800">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase mb-2">Historial de Novedades del Edificio:</h3>
+                    <div id="lista-ocurrencias" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                        <p class="text-center text-xs text-slate-500">Cargando ocurrencias...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 5: GESTIÓN DE PERSONAL (PROTEGIDO) -->
             <div id="seccionTrabajadores" class="space-y-3 hidden">
-                <h2 class="text-md font-bold text-slate-700 border-b pb-2">Registro de Nuevo Trabajador 🔒</h2>
+                <h2 class="text-md font-bold text-amber-400 border-b border-slate-800 pb-2">Registro y Estado de Personal 🔒</h2>
                 
                 <form id="formNuevoTrabajador" onsubmit="registrarNuevoTrabajador(event)" class="space-y-3">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">N° de DNI</label>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">N° de DNI</label>
                         <div class="flex gap-2 mt-1">
-                            <input type="text" id="tr-documento" required maxlength="8" class="w-full p-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" placeholder="DNI de 8 dígitos">
-                            <button type="button" onclick="consultarAPITrabajador()" class="bg-blue-600 text-white px-4 rounded-lg text-sm font-semibold hover:bg-blue-700 transition">Buscar</button>
+                            <input type="text" id="tr-documento" required maxlength="8" class="w-full p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500" placeholder="DNI de 8 dígitos">
+                            <button type="button" onclick="consultarAPITrabajador()" class="bg-amber-500 text-slate-950 px-4 rounded-lg text-sm font-bold hover:bg-amber-400 transition">Buscar</button>
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">Nombres y Apellidos</label>
-                        <input type="text" id="tr-nombre" required class="w-full mt-1 p-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nombres completos">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Nombres y Apellidos</label>
+                        <input type="text" id="tr-nombre" required class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500" placeholder="Nombres completos">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase">Cargo / Área y Turno</label>
-                        <select id="tr-cargo" class="w-full mt-1 p-2 border rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
-                            <optgroup label="Conserjería">
-                                <option value="Conserje - Turno Día">Conserje - Turno Día</option>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase">Cargo / Área y Turno</label>
+                        <select id="tr-cargo" class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
+                            <optgroup label="Conserjería" class="bg-slate-900 text-amber-400">
+                                <option value="Conserje - Turno Mañana">Conserje - Turno Mañana</option>
+                                <option value="Conserje - Turno Tarde">Conserje - Turno Tarde</option>
                                 <option value="Conserje - Turno Noche">Conserje - Turno Noche</option>
                             </optgroup>
-                            <optgroup label="Limpieza">
-                                <option value="Operario de Limpieza - Turno Día">Operario de Limpieza - Turno Día</option>
+                            <optgroup label="Limpieza" class="bg-slate-900 text-amber-400">
+                                <option value="Operario de Limpieza - Turno Mañana">Operario de Limpieza - Turno Mañana</option>
                                 <option value="Operario de Limpieza - Turno Tarde">Operario de Limpieza - Turno Tarde</option>
+                                <option value="Operario de Limpieza - Turno Noche">Operario de Limpieza - Turno Noche</option>
                             </optgroup>
-                            <optgroup label="Personal de Apoyo / Relevo">
+                            <optgroup label="Personal de Apoyo / Relevo" class="bg-slate-900 text-amber-400">
                                 <option value="Relevo / Apoyo - Conserjería">Relevo / Apoyo - Conserjería</option>
                                 <option value="Relevo / Apoyo - Limpieza">Relevo / Apoyo - Limpieza</option>
                                 <option value="Supervisor / Volante General">Supervisor / Volante General</option>
                             </optgroup>
-                            <optgroup label="Administración">
+                            <optgroup label="Administración" class="bg-slate-900 text-amber-400">
                                 <option value="Administrador">Administrador</option>
                                 <option value="Supervisor">Supervisor</option>
                             </optgroup>
                         </select>
                     </div>
 
-                    <button type="submit" class="w-full bg-blue-600 text-white font-semibold p-3 rounded-lg hover:bg-blue-700 transition shadow-md mt-2">
-                        Guardar Trabajador en el Sistema
+                    <button type="submit" class="w-full bg-blue-600 text-white font-bold p-3 rounded-lg hover:bg-blue-500 transition shadow-lg mt-2">
+                        Guardar Nuevo Trabajador
                     </button>
                 </form>
 
-                <div class="mt-4 pt-3 border-t">
-                    <h3 class="text-xs font-bold text-gray-600 uppercase mb-2">Personal Registrado Actualmente:</h3>
-                    <div class="overflow-x-auto max-h-48 border rounded-lg">
+                <div class="mt-4 pt-3 border-t border-slate-800">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase mb-2">Lista de Personal (Activos e Inactivos):</h3>
+                    <div class="overflow-x-auto max-h-60 border border-slate-800 rounded-lg">
                         <table class="w-full text-left text-xs border-collapse">
-                            <thead class="bg-slate-200 sticky top-0">
+                            <thead class="bg-slate-950 sticky top-0 text-amber-400">
                                 <tr>
-                                    <th class="p-2 border">Nombre</th>
-                                    <th class="p-2 border">Cargo</th>
+                                    <th class="p-2 border border-slate-800">Nombre / Cargo</th>
+                                    <th class="p-2 border border-slate-800 text-center">Estado</th>
+                                    <th class="p-2 border border-slate-800 text-center">Acción</th>
                                 </tr>
                             </thead>
-                            <tbody id="tabla-lista-trabajadores">
-                                <tr><td colspan="2" class="p-2 text-center text-gray-500">Cargando...</td></tr>
+                            <tbody id="tabla-lista-trabajadores" class="text-slate-300">
+                                <tr><td colspan="3" class="p-2 text-center text-slate-500">Cargando...</td></tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
 
-            <!-- SECCIÓN 5: HISTORIAL / REPORTES (PROTEGIDO) -->
+            <!-- SECCIÓN 6: HISTORIAL / REPORTES (PROTEGIDO) -->
             <div id="seccionHistorial" class="space-y-3 hidden">
-                <h2 class="text-md font-bold text-slate-700 border-b pb-2">Consulta de Historial (Supervisor / Admin)</h2>
+                <h2 class="text-md font-bold text-amber-400 border-b border-slate-800 pb-2">Consulta de Historial 🔒</h2>
                 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-600 uppercase">Seleccionar Módulo</label>
-                    <select id="historial-tabla" onchange="cargarHistorial()" class="w-full mt-1 p-2 border rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase">Seleccionar Módulo</label>
+                    <select id="historial-tabla" onchange="cargarHistorial()" class="w-full mt-1 p-2.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
                         <option value="Visitas">Accesos (Visitas / Proveedores)</option>
                         <option value="Asistencia">Asistencia del Personal</option>
                         <option value="Paquetes">Paquetes Recibidos</option>
+                        <option value="Ocurrencias">Novedades / Ocurrencias</option>
                     </select>
                 </div>
 
-                <!-- FILTROS POR FECHA -->
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <div>
-                        <label class="block text-[10px] font-semibold text-gray-600 uppercase">Desde</label>
-                        <input type="date" id="filtro-desde" class="w-full p-1.5 text-xs border rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                        <label class="block text-[10px] font-semibold text-slate-400 uppercase">Desde</label>
+                        <input type="date" id="filtro-desde" onchange="validarRangoFechas()" class="w-full p-2 text-xs border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-semibold text-gray-600 uppercase">Hasta</label>
-                        <input type="date" id="filtro-hasta" class="w-full p-1.5 text-xs border rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                        <label class="block text-[10px] font-semibold text-slate-400 uppercase">Hasta</label>
+                        <input type="date" id="filtro-hasta" onchange="validarRangoFechas()" class="w-full p-2 text-xs border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500">
                     </div>
                 </div>
-                <button type="button" onclick="cargarHistorial()" class="w-full bg-slate-800 text-white text-xs font-semibold py-2 rounded-lg hover:bg-slate-900 transition shadow-sm">
-                    Aplicar Filtro de Fechas
-                </button>
 
-                <div class="overflow-x-auto max-h-80 border rounded-lg mt-2">
+                <div>
+                    <input type="text" id="filtro-busqueda" oninput="filtrarHistorialEnVivo()" class="w-full p-2 text-xs border border-slate-700 rounded-lg bg-slate-950 text-slate-200 outline-none focus:ring-2 focus:ring-amber-500" placeholder="🔍 Buscar por nombre, DNI, depto o courier...">
+                </div>
+
+                <div class="flex gap-2">
+                    <button type="button" onclick="cargarHistorial()" class="flex-1 bg-slate-800 text-amber-400 text-xs font-bold py-2.5 rounded-lg hover:bg-slate-700 transition border border-amber-500/30">
+                        Aplicar Filtro
+                    </button>
+                    <button type="button" onclick="exportarHistorialCSV()" class="bg-emerald-700 text-white text-xs font-bold py-2.5 px-3 rounded-lg hover:bg-emerald-600 transition shadow-sm flex items-center gap-1">
+                        <span>📥</span> Excel
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto max-h-80 border border-slate-800 rounded-lg mt-2">
                     <table class="w-full text-left text-xs border-collapse">
-                        <thead class="bg-slate-200 sticky top-0">
+                        <thead class="bg-slate-950 sticky top-0 text-amber-400">
                             <tr>
-                                <th class="p-2 border">Fecha / Hora</th>
-                                <th class="p-2 border">Detalles</th>
+                                <th class="p-2 border border-slate-800">Fecha / Hora</th>
+                                <th class="p-2 border border-slate-800">Detalles</th>
                             </tr>
                         </thead>
-                        <tbody id="historial-resultados">
+                        <tbody id="historial-resultados" class="text-slate-300">
                             <tr>
-                                <td colspan="2" class="p-4 text-center text-gray-500">Cargando registros...</td>
+                                <td colspan="2" class="p-4 text-center text-slate-500">Cargando registros...</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
 
-            <!-- Alerta visual de éxito -->
-            <div id="alertaExito" class="hidden bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded text-center text-xs">
+            <div id="alertaExito" class="hidden bg-emerald-950 border border-emerald-500/50 text-emerald-300 px-4 py-2 rounded-lg text-center text-xs shadow-lg">
                 ¡Operación guardada con éxito en la nube!
             </div>
             
-            <!-- Alerta de depuración de errores -->
-            <div id="alertaErrorTecnico" class="hidden bg-red-100 border border-red-400 text-red-700 p-3 rounded text-left text-[11px] font-mono break-all">
+            <div id="alertaErrorTecnico" class="hidden bg-red-950 border border-red-500/50 text-red-300 p-3 rounded-lg text-left text-[11px] font-mono break-all shadow-lg">
             </div>
         </div>
     </main>
 
-    <!-- MODAL DE PIN PARA PESTAÑAS PROTEGIDAS -->
-    <div id="modalPin" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
-        <div class="bg-white rounded-xl p-6 max-w-xs w-full shadow-xl space-y-4 text-center">
-            <h3 class="text-md font-bold text-slate-800">Área Restringida 🔒</h3>
-            <p class="text-xs text-gray-600">Ingrese el PIN de Supervisor / Administración (4 dígitos):</p>
-            <input type="password" id="inputPinAdmin" class="w-full p-2 text-center tracking-widest text-lg border rounded-lg outline-none focus:ring-2 focus:ring-blue-500" placeholder="••••" maxlength="4">
+    <!-- MODALES -->
+    <div id="modalPin" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-6 max-w-xs w-full shadow-2xl space-y-4 text-center">
+            <h3 class="text-md font-bold text-amber-400">Área Restringida 🔒</h3>
+            <p class="text-xs text-slate-400">Ingrese el PIN de Supervisor / Administración (4 dígitos):</p>
+            <input type="password" id="inputPinAdmin" oninput="validarPinAdminEnTiempoReal(this)" class="w-full p-2.5 text-center tracking-widest text-lg border border-slate-700 rounded-xl bg-slate-950 text-slate-100 outline-none focus:ring-2 focus:ring-amber-500 transition-all" placeholder="••••" maxlength="4">
+            <p id="msgErrorPin" class="text-xs text-red-400 hidden font-semibold">PIN incorrecto.</p>
             <div class="flex gap-2">
-                <button type="button" onclick="cerrarModalPin()" class="flex-1 bg-gray-200 text-gray-700 text-xs font-semibold py-2 rounded-lg hover:bg-gray-300 transition">Cancelar</button>
-                <button type="button" onclick="validarPinAdmin()" class="flex-1 bg-blue-600 text-white text-xs font-semibold py-2 rounded-lg hover:bg-blue-700 transition">Ingresar</button>
+                <button type="button" onclick="cerrarModalPin()" class="w-full bg-slate-800 text-slate-300 text-xs font-semibold py-2.5 rounded-xl hover:bg-slate-700 transition">Cancelar</button>
             </div>
         </div>
     </div>
 
-    <!-- PANTALLA DE BLOQUEO DE DISPOSITIVO EXTERNO -->
-    <div id="modalDispositivoBloqueado" class="fixed inset-0 bg-slate-900 z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4 text-center">
-            <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto text-xl font-bold">🔒</div>
-            <h3 class="text-lg font-bold text-slate-800">Acceso Restringido</h3>
-            <p class="text-xs text-gray-600">Este dispositivo no está autorizado para registrar operaciones. Ingrese el PIN de Administración para registrar este equipo:</p>
-            <input type="password" id="inputPinAutorizacion" class="w-full p-3 text-center tracking-widest text-lg border rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50" placeholder="••••" maxlength="4">
-            <button type="button" onclick="autorizarEsteDispositivo()" class="w-full bg-slate-900 text-white font-semibold py-3 rounded-xl hover:bg-slate-800 transition shadow-md">
-                Autorizar Dispositivo
-            </button>
-            <p id="errorPinAuth" class="text-xs text-red-500 hidden font-semibold">PIN incorrecto.</p>
+    <div id="modalDispositivoBloqueado" class="fixed inset-0 bg-slate-950 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4 text-center">
+            <div class="w-12 h-12 bg-amber-500/10 text-amber-400 rounded-full flex items-center justify-center mx-auto text-xl font-bold border border-amber-500/30">🔒</div>
+            <h3 class="text-lg font-bold text-amber-400">Acceso Restringido</h3>
+            <p class="text-xs text-slate-400">Este dispositivo no está autorizado. Ingrese el PIN de Administración para registrar este equipo:</p>
+            <input type="password" id="inputPinAutorizacion" oninput="autorizarDispositivoEnTiempoReal(this)" class="w-full p-3 text-center tracking-widest text-lg border border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-amber-500 bg-slate-950 text-slate-100 transition-all" placeholder="••••" maxlength="4">
+            <p id="errorPinAuth" class="text-xs text-red-400 hidden font-semibold">PIN incorrecto.</p>
         </div>
     </div>
 
-    <!-- Pie -->
-    <footer class="text-center p-4 text-xs text-slate-500">
-        RCasas Multi-Edificio &copy; 2026
+    <footer class="text-center p-4 text-xs text-slate-500 border-t border-slate-900 bg-slate-900/30">
+        RCasas Administración y Gestión Residencial — Residencial Lit 280 &copy; 2026
     </footer>
 
-    <!-- Lógica JavaScript Corregida -->
     <script>
         const SUPABASE_URL = 'https://cxracgytkfzxcyamqgws.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_kicJT7QIh7N-DU0OJxXrJw_05CKmV8D';
-        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const _supabase = supabase.Client ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         const PIN_ADMIN = "2901";
         let sesionAdminActiva = false;
         let tabPendienteDestino = '';
         let listaSalidasCache = [];
+        let listaPersonalCache = [];
+        let listaAsistenciaIngresosCache = [];
+        let listaHistorialCache = [];
 
-        // Bloqueo de dispositivos no autorizados al cargar la página
-        window.addEventListener('DOMContentLoaded', () => {
-            const dispositivoRegistrado = localStorage.getItem('rcasas_dispositivo_autorizado');
-            if (dispositivoRegistrado !== 'true') {
-                document.getElementById('modalDispositivoBloqueado').classList.remove('hidden');
+        let temporizadorInactividad;
+        const TIEMPO_INACTIVIDAD_MS = 5 * 60 * 1000;
+
+        function reiniciarTemporizadorInactividad() {
+            clearTimeout(temporizadorInactividad);
+            if (sesionAdminActiva) {
+                temporizadorInactividad = setTimeout(() => {
+                    sesionAdminActiva = false;
+                    const tabActual = document.getElementById('titulo-sistema').innerText;
+                    if (tabActual.includes("Personal") || tabActual.includes("Historial")) {
+                        cambiarTab('asistencia');
+                    }
+                    console.log("Sesión de administrador cerrada automáticamente por inactividad.");
+                }, TIEMPO_INACTIVIDAD_MS);
             }
+        }
+
+        ['mousemove', 'keydown', 'click', 'touchstart'].forEach(evento => {
+            window.addEventListener(evento, reiniciarTemporizadorInactividad);
         });
 
-        function autorizarEsteDispositivo() {
-            const pinIngresado = document.getElementById('inputPinAutorizacion').value.trim();
+        function obtenerFechaHoraPeru() {
+            const ahora = new Date();
+            const options = { 
+                timeZone: "America/Lima", 
+                year: 'numeric', 
+                month: '2-digit', 
+                day: '2-digit', 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit', 
+                hour12: false 
+            };
+            const formatter = new Intl.DateTimeFormat('sv-SE', options);
+            const partes = formatter.formatToParts(ahora);
+            const fechaPartes = {};
+            partes.forEach(p => fechaPartes[p.type] = p.value);
+            
+            return `${fechaPartes.year}-${fechaPartes.month}-${fechaPartes.day}T${fechaPartes.hour}:${fechaPartes.minute}:${fechaPartes.second}`;
+        }
+
+        function formatearStringFechaLocal(strFecha) {
+            if (!strFecha) return "Fecha no registrada";
+            
+            let fechaLimpia = strFecha;
+            if (!strFecha.endsWith('Z') && !strFecha.includes('+') && !strFecha.includes('-') && strFecha.includes('T')) {
+                fechaLimpia = strFecha + '-05:00';
+            }
+
+            const fechaObj = new Date(fechaLimpia);
+            if (isNaN(fechaObj.getTime())) return strFecha;
+
+            return fechaObj.toLocaleString("es-PE", { 
+                timeZone: "America/Lima", 
+                day: '2-digit', 
+                month: '2-digit', 
+                year: 'numeric', 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit',
+                hour12: true 
+            });
+        }
+
+        function autorizarDispositivoEnTiempoReal(input) {
+            const pinIngresado = input.value.trim();
             const errorMsg = document.getElementById('errorPinAuth');
 
-            if (pinIngresado === PIN_ADMIN) {
-                localStorage.setItem('rcasas_dispositivo_autorizado', 'true');
-                document.getElementById('modalDispositivoBloqueado').classList.add('hidden');
-                alert("¡Dispositivo autorizado correctamente!");
-            } else {
-                errorMsg.classList.remove('hidden');
-                document.getElementById('inputPinAutorizacion').value = '';
-                document.getElementById('inputPinAutorizacion').focus();
+            input.classList.remove('border-red-500', 'border-amber-500');
+            errorMsg.classList.add('hidden');
+
+            if (pinIngresado.length === 4) {
+                if (pinIngresado === PIN_ADMIN) {
+                    input.classList.add('border-amber-500');
+                    localStorage.setItem('rcasas_dispositivo_autorizado', 'true');
+                    setTimeout(() => {
+                        document.getElementById('modalDispositivoBloqueado').classList.add('hidden');
+                    }, 150);
+                } else {
+                    input.classList.add('border-red-500');
+                    errorMsg.classList.remove('hidden');
+                    setTimeout(() => {
+                        input.value = '';
+                        input.classList.remove('border-red-500');
+                    }, 800);
+                }
             }
         }
 
@@ -468,7 +707,45 @@
             });
         }
 
-        let listaPersonalCache = [];
+        function actualizarBadges(numAsistencia, numAccesos, numPaquetes) {
+            const badgeAsis = document.getElementById('badge-asistencia');
+            const badgeAcc = document.getElementById('badge-accesos');
+            const badgePaq = document.getElementById('badge-paquetes');
+
+            const kpiPersonal = document.getElementById('kpi-personal');
+            const kpiVisitas = document.getElementById('kpi-visitas');
+            const kpiPaquetes = document.getElementById('kpi-paquetes');
+
+            if (numAsistencia !== null) {
+                if (numAsistencia > 0) {
+                    badgeAsis.textContent = numAsistencia;
+                    badgeAsis.classList.remove('hidden');
+                } else {
+                    badgeAsis.classList.add('hidden');
+                }
+                if (kpiPersonal) kpiPersonal.textContent = numAsistencia;
+            }
+
+            if (numAccesos !== null) {
+                if (numAccesos > 0) {
+                    badgeAcc.textContent = numAccesos;
+                    badgeAcc.classList.remove('hidden');
+                } else {
+                    badgeAcc.classList.add('hidden');
+                }
+                if (kpiVisitas) kpiVisitas.textContent = numAccesos;
+            }
+
+            if (numPaquetes !== null) {
+                if (numPaquetes > 0) {
+                    badgePaq.textContent = numPaquetes;
+                    badgePaq.classList.remove('hidden');
+                } else {
+                    badgePaq.classList.add('hidden');
+                }
+                if (kpiPaquetes) kpiPaquetes.textContent = numPaquetes;
+            }
+        }
 
         async function cargarTrabajadores() {
             const { data, error } = await _supabase.from('Trabajadores').select('*').order('nombre', { ascending: true });
@@ -476,18 +753,21 @@
             const selectAsis = document.getElementById('asis-trabajador-select');
             const selectReceptor = document.getElementById('paq-receptor');
             const selectEntrega = document.getElementById('paq-trabajador-entrega');
+            const selectOcurrencia = document.getElementById('ocu-reportador');
             const tablaPersonal = document.getElementById('tabla-lista-trabajadores');
 
-            if (selectAsis) selectAsis.innerHTML = '<option value="">Seleccione trabajador</option>';
-            if (selectReceptor) selectReceptor.innerHTML = '<option value="">Seleccione trabajador</option>';
-            if (selectEntrega) selectEntrega.innerHTML = '<option value="">Seleccione trabajador</option>';
+            if (selectAsis) selectAsis.innerHTML = '<option value="">Seleccione trabajador activo</option>';
+            if (selectReceptor) selectReceptor.innerHTML = '<option value="">Seleccione trabajador activo</option>';
+            if (selectEntrega) selectEntrega.innerHTML = '<option value="">Seleccione trabajador activo</option>';
+            if (selectOcurrencia) selectOcurrencia.innerHTML = '<option value="">Seleccione personal...</option>';
             if (tablaPersonal) tablaPersonal.innerHTML = '';
 
             if (error || !data || data.length === 0) {
-                if (selectAsis) selectAsis.innerHTML = '<option value="">No hay personal registrado</option>';
-                if (selectReceptor) selectReceptor.innerHTML = '<option value="">No hay personal registrado</option>';
-                if (selectEntrega) selectEntrega.innerHTML = '<option value="">No hay personal registrado</option>';
-                if (tablaPersonal) tablaPersonal.innerHTML = '<tr><td colspan="2" class="p-2 text-center text-gray-500">Sin trabajadores registrados.</td></tr>';
+                if (selectAsis) selectAsis.innerHTML = '<option value="">No hay personal activo</option>';
+                if (selectReceptor) selectReceptor.innerHTML = '<option value="">No hay personal activo</option>';
+                if (selectEntrega) selectEntrega.innerHTML = '<option value="">No hay personal activo</option>';
+                if (selectOcurrencia) selectOcurrencia.innerHTML = '<option value="">No hay personal activo</option>';
+                if (tablaPersonal) tablaPersonal.innerHTML = '<tr><td colspan="3" class="p-2 text-center text-slate-500">Sin trabajadores registrados.</td></tr>';
                 listaPersonalCache = [];
                 return;
             }
@@ -495,31 +775,72 @@
             listaPersonalCache = data;
 
             data.forEach(item => {
-                if (selectAsis) {
-                    const opt1 = document.createElement('option');
-                    opt1.value = item.documento;
-                    opt1.textContent = `${item.nombre} (${item.cargo || 'Personal'})`;
-                    selectAsis.appendChild(opt1);
+                const esActivo = item.estado === 'INACTIVO' ? false : true;
+
+                if (esActivo) {
+                    if (selectAsis) {
+                        const opt1 = document.createElement('option');
+                        opt1.value = item.documento;
+                        opt1.textContent = `${item.nombre} (${item.cargo || 'Personal'})`;
+                        selectAsis.appendChild(opt1);
+                    }
+                    if (selectReceptor) {
+                        const opt2 = document.createElement('option');
+                        opt2.value = item.nombre;
+                        opt2.textContent = item.nombre;
+                        selectReceptor.appendChild(opt2);
+                    }
+                    if (selectEntrega) {
+                        const opt3 = document.createElement('option');
+                        opt3.value = item.nombre;
+                        opt3.textContent = item.nombre;
+                        selectEntrega.appendChild(opt3);
+                    }
+                    if (selectOcurrencia) {
+                        const opt4 = document.createElement('option');
+                        opt4.value = item.nombre;
+                        opt4.textContent = item.nombre;
+                        selectOcurrencia.appendChild(opt4);
+                    }
                 }
-                if (selectReceptor) {
-                    const opt2 = document.createElement('option');
-                    opt2.value = item.nombre;
-                    opt2.textContent = item.nombre;
-                    selectReceptor.appendChild(opt2);
-                }
-                if (selectEntrega) {
-                    const opt3 = document.createElement('option');
-                    opt3.value = item.nombre;
-                    opt3.textContent = item.nombre;
-                    selectEntrega.appendChild(opt3);
-                }
+
                 if (tablaPersonal) {
                     const tr = document.createElement('tr');
-                    tr.className = "border-b";
-                    tr.innerHTML = `<td class="p-2">${item.nombre}</td><td class="p-2">${item.cargo || 'N/D'}</td>`;
+                    tr.className = "border-b border-slate-800";
+
+                    const badgeEstado = esActivo 
+                        ? `<span class="bg-emerald-950 text-emerald-400 border border-emerald-500/40 text-[10px] font-bold px-2 py-0.5 rounded-full">ACTIVO</span>`
+                        : `<span class="bg-red-950 text-red-400 border border-red-500/40 text-[10px] font-bold px-2 py-0.5 rounded-full">INACTIVO</span>`;
+
+                    const btnAccion = esActivo
+                        ? `<button onclick="cambiarEstadoTrabajador('${item.id}', 'INACTIVO')" class="bg-red-900/60 hover:bg-red-800 text-red-200 text-[10px] font-bold px-2 py-1 rounded transition border border-red-500/30">Dar de Baja</button>`
+                        : `<button onclick="cambiarEstadoTrabajador('${item.id}', 'ACTIVO')" class="bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 text-[10px] font-bold px-2 py-1 rounded transition border border-emerald-500/30">Reincorporar</button>`;
+
+                    tr.innerHTML = `
+                        <td class="p-2 border border-slate-800">
+                            <div class="font-semibold ${esActivo ? 'text-slate-200' : 'text-slate-500 line-through'}">${item.nombre}</div>
+                            <div class="text-[10px] text-slate-500">${item.cargo || 'N/D'} | DNI: ${item.documento}</div>
+                        </td>
+                        <td class="p-2 border border-slate-800 text-center">${badgeEstado}</td>
+                        <td class="p-2 border border-slate-800 text-center">${btnAccion}</td>
+                    `;
                     tablaPersonal.appendChild(tr);
                 }
             });
+        }
+
+        async function cambiarEstadoTrabajador(id, nuevoEstado) {
+            const confirmacion = confirm(`¿Está seguro de que desea cambiar el estado del trabajador a ${nuevoEstado}?`);
+            if (!confirmacion) return;
+
+            const { error } = await _supabase.from('Trabajadores').update({ estado: nuevoEstado }).eq('id', id);
+
+            if (error) {
+                mostrarErrorTecnico("Error al cambiar estado: " + JSON.stringify(error, null, 2));
+            } else {
+                mostrarAlertaExito();
+                cargarTrabajadores();
+            }
         }
 
         function completarDatosAsistencia() {
@@ -543,40 +864,138 @@
             }
         }
 
-        window.onload = function() {
+        async function cargarAsistenciaIngresosActivos() {
+            const selectSalida = document.getElementById('asis-salida-trabajador-select');
+            if(!selectSalida) return;
+
+            const { data, error } = await _supabase.from('Asistencia').select('*').eq('accion', 'INGRESO').eq('estado', 'EN_TURNO');
+
+            selectSalida.innerHTML = '<option value="">Seleccione personal en turno hoy</option>';
+            document.getElementById('asis-sal-documento').value = '';
+            document.getElementById('asis-sal-nombre').value = '';
+            document.getElementById('asis-sal-cargo').value = '';
+            document.getElementById('asis-salida-id-ingreso').value = '';
+
+            if (error || !data || data.length === 0) {
+                listaAsistenciaIngresosCache = [];
+                actualizarBadges(0, null, null);
+                return;
+            }
+
+            const fechaActualObj = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Lima" }));
+            const fechaHoyStr = fechaActualObj.toLocaleDateString("sv-SE");
+
+            listaAsistenciaIngresosCache = [];
+            let contadorHoy = 0;
+
+            data.forEach(item => {
+                if (!item.fecha) return;
+                const fechaItemStr = item.fecha.split('T')[0];
+
+                if (fechaItemStr === fechaHoyStr) {
+                    listaAsistenciaIngresosCache.push(item);
+                    contadorHoy++;
+
+                    const horaFormateada = formatearStringFechaLocal(item.fecha);
+                    const opt = document.createElement('option');
+                    opt.value = item.id;
+                    opt.textContent = `${item.nombre} (${item.cargo || 'Personal'}) [Turno: ${item.turno || 'N/D'} - Ingreso: ${horaFormateada}]`;
+                    selectSalida.appendChild(opt);
+                }
+            });
+
+            if(selectSalida.options.length <= 1) {
+                selectSalida.innerHTML = '<option value="">Sin turnos abiertos hoy</option>';
+            }
+
+            actualizarBadges(contadorHoy, null, null);
+        }
+
+        function completarDatosAsistenciaSalida() {
+            const idIngreso = document.getElementById('asis-salida-trabajador-select').value;
+            document.getElementById('asis-salida-id-ingreso').value = idIngreso;
+
+            const inputDoc = document.getElementById('asis-sal-documento');
+            const inputNombre = document.getElementById('asis-sal-nombre');
+            const inputCargo = document.getElementById('asis-sal-cargo');
+            const selectTurno = document.getElementById('asis-sal-turno');
+
+            if (!idIngreso) {
+                inputDoc.value = '';
+                inputNombre.value = '';
+                inputCargo.value = '';
+                return;
+            }
+
+            const registro = listaAsistenciaIngresosCache.find(r => r.id == idIngreso);
+            if (registro) {
+                inputDoc.value = registro.documento || '';
+                inputNombre.value = registro.nombre || '';
+                inputCargo.value = registro.cargo || '';
+                if(registro.turno) {
+                    selectTurno.value = registro.turno;
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const dispositivoRegistrado = localStorage.getItem('rcasas_dispositivo_autorizado');
+            if (dispositivoRegistrado !== 'true') {
+                document.getElementById('modalDispositivoBloqueado').classList.remove('hidden');
+                document.getElementById('inputPinAutorizacion').focus();
+            }
+
+            const hoyPeru = obtenerFechaHoraPeru().split('T')[0];
+            const inputHasta = document.getElementById('filtro-hasta');
+            if (inputHasta && !inputHasta.value) inputHasta.value = hoyPeru;
+
             cargarDepartamentos();
             cargarTrabajadores();
+            cargarAsistenciaIngresosActivos();
             cargarSalidasActivas();
             cargarPaquetesPendientes();
-            
-            const hoy = new Date().toISOString().split('T')[0];
-            const inputHasta = document.getElementById('filtro-hasta');
-            if(inputHasta && !inputHasta.value) inputHasta.value = hoy;
-        };
+        });
 
         function cambiarTab(tab) {
             if (tab === 'trabajadores' || tab === 'historial') {
                 if (!sesionAdminActiva) {
                     tabPendienteDestino = tab;
+                    const inputPin = document.getElementById('inputPinAdmin');
+                    document.getElementById('msgErrorPin').classList.add('hidden');
+                    inputPin.classList.remove('border-red-500', 'border-amber-500');
+                    inputPin.value = '';
                     document.getElementById('modalPin').classList.remove('hidden');
-                    document.getElementById('inputPinAdmin').value = '';
-                    document.getElementById('inputPinAdmin').focus();
+                    inputPin.focus();
                     return; 
                 }
             }
             mostrarVistaTab(tab);
         }
 
-        function validarPinAdmin() {
-            const claveIngresada = document.getElementById('inputPinAdmin').value.trim();
-            if (claveIngresada === PIN_ADMIN) {
-                sesionAdminActiva = true;
-                document.getElementById('modalPin').classList.add('hidden');
-                mostrarVistaTab(tabPendienteDestino);
-            } else {
-                alert("PIN incorrecto. Acceso denegado.");
-                document.getElementById('inputPinAdmin').value = '';
-                document.getElementById('inputPinAdmin').focus();
+        function validarPinAdminEnTiempoReal(input) {
+            const claveIngresada = input.value.trim();
+            const errorMsg = document.getElementById('msgErrorPin');
+
+            input.classList.remove('border-red-500', 'border-amber-500');
+            errorMsg.classList.add('hidden');
+
+            if (claveIngresada.length === 4) {
+                if (claveIngresada === PIN_ADMIN) {
+                    input.classList.add('border-amber-500');
+                    sesionAdminActiva = true;
+                    reiniciarTemporizadorInactividad();
+                    setTimeout(() => {
+                        document.getElementById('modalPin').classList.add('hidden');
+                        mostrarVistaTab(tabPendienteDestino);
+                    }, 150);
+                } else {
+                    input.classList.add('border-red-500');
+                    errorMsg.classList.remove('hidden');
+                    setTimeout(() => {
+                        input.value = '';
+                        input.classList.remove('border-red-500');
+                    }, 800);
+                }
             }
         }
 
@@ -588,41 +1007,62 @@
             document.getElementById('formAsistencia').classList.add('hidden');
             document.getElementById('formAccesos').classList.add('hidden');
             document.getElementById('formPaquetes').classList.add('hidden');
+            document.getElementById('seccionOcurrencias').classList.add('hidden');
             document.getElementById('seccionTrabajadores').classList.add('hidden');
             document.getElementById('seccionHistorial').classList.add('hidden');
             
-            document.getElementById('btn-asistencia').className = "flex-1 py-3 text-xs font-semibold text-gray-500 border-b-2 border-transparent transition";
-            document.getElementById('btn-accesos').className = "flex-1 py-3 text-xs font-semibold text-gray-500 border-b-2 border-transparent transition";
-            document.getElementById('btn-paquetes').className = "flex-1 py-3 text-xs font-semibold text-gray-500 border-b-2 border-transparent transition";
-            document.getElementById('btn-trabajadores').className = "flex-1 py-3 text-xs font-semibold text-gray-500 border-b-2 border-transparent transition";
-            document.getElementById('btn-historial').className = "flex-1 py-3 text-xs font-semibold text-gray-500 border-b-2 border-transparent transition";
+            document.getElementById('btn-asistencia').className = "relative flex-1 py-3 text-xs font-semibold text-slate-400 border-b-2 border-transparent transition whitespace-nowrap px-2";
+            document.getElementById('btn-accesos').className = "relative flex-1 py-3 text-xs font-semibold text-slate-400 border-b-2 border-transparent transition whitespace-nowrap px-2";
+            document.getElementById('btn-paquetes').className = "relative flex-1 py-3 text-xs font-semibold text-slate-400 border-b-2 border-transparent transition whitespace-nowrap px-2";
+            document.getElementById('btn-ocurrencias').className = "flex-1 py-3 text-xs font-semibold text-slate-400 border-b-2 border-transparent transition whitespace-nowrap px-2";
+            document.getElementById('btn-trabajadores').className = "flex-1 py-3 text-xs font-semibold text-slate-400 border-b-2 border-transparent transition whitespace-nowrap px-2";
+            document.getElementById('btn-historial').className = "flex-1 py-3 text-xs font-semibold text-slate-400 border-b-2 border-transparent transition whitespace-nowrap px-2";
 
             if(tab === 'asistencia') {
                 document.getElementById('formAsistencia').classList.remove('hidden');
-                document.getElementById('btn-asistencia').className = "flex-1 py-3 text-xs font-semibold text-blue-600 border-b-2 border-blue-600 transition";
+                document.getElementById('btn-asistencia').className = "relative flex-1 py-3 text-xs font-semibold text-amber-400 border-b-2 border-amber-400 transition whitespace-nowrap px-2";
                 document.getElementById('titulo-sistema').innerText = "RCasas - Asistencia";
                 cargarTrabajadores();
+                cargarAsistenciaIngresosActivos();
             } else if(tab === 'accesos') {
                 document.getElementById('formAccesos').classList.remove('hidden');
-                document.getElementById('btn-accesos').className = "flex-1 py-3 text-xs font-semibold text-blue-600 border-b-2 border-blue-600 transition";
+                document.getElementById('btn-accesos').className = "relative flex-1 py-3 text-xs font-semibold text-amber-400 border-b-2 border-amber-400 transition whitespace-nowrap px-2";
                 document.getElementById('titulo-sistema').innerText = "RCasas - Accesos";
                 cargarSalidasActivas();
             } else if(tab === 'paquetes') {
                 document.getElementById('formPaquetes').classList.remove('hidden');
-                document.getElementById('btn-paquetes').className = "flex-1 py-3 text-xs font-semibold text-blue-600 border-b-2 border-blue-600 transition";
+                document.getElementById('btn-paquetes').className = "relative flex-1 py-3 text-xs font-semibold text-amber-400 border-b-2 border-amber-400 transition whitespace-nowrap px-2";
                 document.getElementById('titulo-sistema').innerText = "RCasas - Paquetes";
                 cargarTrabajadores();
                 cargarPaquetesPendientes();
+            } else if(tab === 'ocurrencias') {
+                document.getElementById('seccionOcurrencias').classList.remove('hidden');
+                document.getElementById('btn-ocurrencias').className = "flex-1 py-3 text-xs font-semibold text-amber-400 border-b-2 border-amber-400 transition whitespace-nowrap px-2";
+                document.getElementById('titulo-sistema').innerText = "RCasas - Novedades";
+                cargarTrabajadores();
+                cargarOcurrencias();
             } else if(tab === 'trabajadores') {
                 document.getElementById('seccionTrabajadores').classList.remove('hidden');
-                document.getElementById('btn-trabajadores').className = "flex-1 py-3 text-xs font-semibold text-blue-600 border-b-2 border-blue-600 transition";
+                document.getElementById('btn-trabajadores').className = "flex-1 py-3 text-xs font-semibold text-amber-400 border-b-2 border-amber-400 transition whitespace-nowrap px-2";
                 document.getElementById('titulo-sistema').innerText = "RCasas - Personal";
                 cargarTrabajadores();
             } else if(tab === 'historial') {
                 document.getElementById('seccionHistorial').classList.remove('hidden');
-                document.getElementById('btn-historial').className = "flex-1 py-3 text-xs font-semibold text-blue-600 border-b-2 border-blue-600 transition";
+                document.getElementById('btn-historial').className = "flex-1 py-3 text-xs font-semibold text-amber-400 border-b-2 border-amber-400 transition whitespace-nowrap px-2";
                 document.getElementById('titulo-sistema').innerText = "RCasas - Historial";
                 cargarHistorial();
+            }
+        }
+
+        function alternarModoAsistencia() {
+            const modo = document.getElementById('asis-modo').value;
+            if (modo === 'INGRESO') {
+                document.getElementById('subFormIngresoAsis').classList.remove('hidden');
+                document.getElementById('subFormSalidaAsis').classList.add('hidden');
+            } else {
+                document.getElementById('subFormIngresoAsis').classList.add('hidden');
+                document.getElementById('subFormSalidaAsis').classList.remove('hidden');
+                cargarAsistenciaIngresosActivos();
             }
         }
 
@@ -723,10 +1163,8 @@
             }
         }
 
-        // REGISTRAR ASISTENCIA
-        async function registrarAsistencia(event) {
+        async function registrarAsistenciaIngreso(event) {
             event.preventDefault();
-            const accion = document.getElementById('asis-accion').value;
             const documento = document.getElementById('asis-documento').value;
             const nombre = document.getElementById('asis-nombre').value;
             const cargo = document.getElementById('asis-cargo').value;
@@ -737,75 +1175,233 @@
                 return;
             }
 
-            const { error } = await _supabase.from('Asistencia').insert([{ accion, documento, nombre, cargo, turno }]);
+            const { data: existente, error: errorCheck } = await _supabase
+                .from('Asistencia')
+                .select('id')
+                .eq('documento', documento)
+                .eq('accion', 'INGRESO')
+                .eq('estado', 'EN_TURNO');
+
+            if (errorCheck) {
+                mostrarErrorTecnico("Error al consultar turno previo: " + JSON.stringify(errorCheck, null, 2));
+                return;
+            }
+
+            if (existente && existente.length > 0) {
+                alert(`El trabajador ${nombre} (DNI: ${documento}) ya tiene un ingreso registrado en turno. Debe registrar su salida antes de ingresar nuevamente.`);
+                return;
+            }
+
+            const fechaHoraPeru = obtenerFechaHoraPeru();
+
+            const { error } = await _supabase.from('Asistencia').insert([{
+                accion: 'INGRESO',
+                documento,
+                nombre,
+                cargo,
+                turno,
+                estado: 'EN_TURNO',
+                fecha: fechaHoraPeru
+            }]);
             
             if (error) {
-                console.error("Error detallado de Supabase:", error);
-                mostrarErrorTecnico("Error al registrar asistencia: " + JSON.stringify(error, null, 2));
+                mostrarErrorTecnico("Error al registrar ingreso de asistencia: " + JSON.stringify(error, null, 2));
             } else {
                 mostrarAlertaExito();
-                document.getElementById('formAsistencia').reset();
+                document.getElementById('subFormIngresoAsis').reset();
+                document.getElementById('asis-documento').value = '';
+                document.getElementById('asis-nombre').value = '';
+                document.getElementById('asis-cargo').value = '';
+                cargarAsistenciaIngresosActivos();
             }
         }
 
-    async function registrarIngresoAcceso(event) {
-    event.preventDefault();
-    const accion = document.getElementById('acc-accion').value;
-    const tipo_persona = document.getElementById('acc-tipoPersona').value;
-    const documento = document.getElementById('acc-documento').value;
-    const nombre = document.getElementById('acc-nombre').value;
-    const destino = document.getElementById('acc-destino').value;
+        async function registrarAsistenciaSalida(event) {
+            event.preventDefault();
+            const idIngreso = document.getElementById('asis-salida-id-ingreso').value;
+            const documento = document.getElementById('asis-sal-documento').value;
+            const nombre = document.getElementById('asis-sal-nombre').value;
+            const cargo = document.getElementById('asis-sal-cargo').value;
+            const turno = document.getElementById('asis-sal-turno').value;
 
-    const fechaHoraPeru = new Date().toLocaleString("sv-SE", { timeZone: "America/Lima" });
+            if (!idIngreso || !documento) {
+                alert("Seleccione un trabajador de la lista de ingresos.");
+                return;
+            }
 
-    const { error } = await _supabase.from('Visitas').insert([{
-        accion,
-        tipo_persona,
-        documento,
-        nombre,
-        destino,
-        estado: 'EN_EDIFICIO',
-        fecha: fechaHoraPeru
-    }]);
+            const fechaHoraPeru = obtenerFechaHoraPeru();
 
-    if (error) {
-        console.error(error);
-        mostrarErrorTecnico("Error en accesos: " + JSON.stringify(error, null, 2));
-    } else {
-        mostrarAlertaExito();
-        document.getElementById('subFormIngreso').reset();
-        cargarSalidasActivas();
-    }
-}
+            const { error: errorInsert } = await _supabase.from('Asistencia').insert([{
+                accion: 'SALIDA',
+                documento,
+                nombre,
+                cargo,
+                turno,
+                estado: 'FINALIZADO',
+                fecha: fechaHoraPeru
+            }]);
+
+            if (errorInsert) {
+                mostrarErrorTecnico("Error al registrar salida de asistencia: " + JSON.stringify(errorInsert, null, 2));
+                return;
+            }
+
+            const { error: errorUpdate } = await _supabase.from('Asistencia').update({
+                estado: 'FINALIZADO'
+            }).eq('id', idIngreso);
+
+            if (errorUpdate) {
+                console.error("Error al actualizar estado previo de asistencia:", errorUpdate);
+            }
+
+            mostrarAlertaExito();
+            document.getElementById('subFormSalidaAsis').reset();
+            document.getElementById('asis-sal-documento').value = '';
+            document.getElementById('asis-sal-nombre').value = '';
+            document.getElementById('asis-sal-cargo').value = '';
+            cargarAsistenciaIngresosActivos();
+        }
+
+        async function registrarIngresoAcceso(event) {
+            event.preventDefault();
+            const accion = document.getElementById('acc-accion').value;
+            const tipo_persona = document.getElementById('acc-tipoPersona').value;
+            const documento = document.getElementById('acc-documento').value;
+            const nombre = document.getElementById('acc-nombre').value;
+            const destino = document.getElementById('acc-destino').value;
+
+            const fechaHoraPeru = obtenerFechaHoraPeru();
+
+            const { error } = await _supabase.from('Visitas').insert([{
+                accion,
+                tipo_persona,
+                documento,
+                nombre,
+                destino,
+                estado: 'EN_EDIFICIO',
+                fecha: fechaHoraPeru
+            }]);
+
+            if (error) {
+                mostrarErrorTecnico("Error en accesos: " + JSON.stringify(error, null, 2));
+            } else {
+                mostrarAlertaExito();
+                document.getElementById('subFormIngreso').reset();
+                cargarSalidasActivas();
+            }
+        }
 
         async function cargarSalidasActivas() {
-            const select = document.getElementById('selectSalidaActiva');
-            if(!select) return;
+            const selectHoy = document.getElementById('selectSalidaHoy');
+            const selectAyer = document.getElementById('selectSalidaAyer');
+            const selectAnteayer = document.getElementById('selectSalidaAnteayer');
+            
+            if(!selectHoy || !selectAyer || !selectAnteayer) return;
+
             const { data, error } = await _supabase.from('Visitas').select('*').eq('accion', 'INGRESO').eq('estado', 'EN_EDIFICIO');
             
-            select.innerHTML = '<option value="">Seleccione persona para dar salida</option>';
+            selectHoy.innerHTML = '<option value="">Seleccione persona de hoy</option>';
+            selectAyer.innerHTML = '<option value="">Seleccione persona de ayer</option>';
+            selectAnteayer.innerHTML = '<option value="">Seleccione persona de anteayer</option>';
+
             document.getElementById('sal-tipoPersona').value = '';
             document.getElementById('sal-documento').value = '';
             document.getElementById('sal-nombre').value = '';
             document.getElementById('sal-destino').value = '';
+            document.getElementById('selectSalidaActiva').value = '';
 
             if (error || !data || data.length === 0) {
                 listaSalidasCache = [];
+                actualizarBadges(null, 0, null);
                 return;
             }
 
-            listaSalidasCache = data;
+            const fechaActualObj = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Lima" }));
+            const fechaHoyStr = fechaActualObj.toLocaleDateString("sv-SE");
 
-            data.forEach(item => {
+            const ayerObj = new Date(fechaActualObj);
+            ayerObj.setDate(ayerObj.getDate() - 1);
+            const fechaAyerStr = ayerObj.toLocaleDateString("sv-SE");
+
+            const anteayerObj = new Date(fechaActualObj);
+            anteayerObj.setDate(anteayerObj.getDate() - 2);
+            const fechaAnteayerStr = anteayerObj.toLocaleDateString("sv-SE");
+
+            const limiteAnteayerObj = new Date(anteayerObj);
+            limiteAnteayerObj.setHours(0, 0, 0, 0);
+
+            listaSalidasCache = [];
+
+            for (const item of data) {
+                if (!item.fecha) continue;
+
+                const fechaItemStr = item.fecha.split('T')[0];
+                const parts = fechaItemStr.split('-');
+                const itemDateObj = new Date(parts[0], parts[1] - 1, parts[2]);
+
+                if (itemDateObj < limiteAnteayerObj) {
+                    const fechaHoraPeru = obtenerFechaHoraPeru();
+                    
+                    await _supabase.from('Visitas').insert([{
+                        accion: 'SALIDA',
+                        tipo_persona: item.tipo_persona,
+                        documento: item.documento,
+                        nombre: item.nombre,
+                        destino: item.destino,
+                        estado: 'SALIDA_AUTOMATICA',
+                        fecha: fechaHoraPeru
+                    }]);
+
+                    await _supabase.from('Visitas').update({ 
+                        estado: 'FINALIZADO' 
+                    }).eq('id', item.id);
+
+                    continue;
+                }
+
+                listaSalidasCache.push(item);
+
+                const horaFormateada = formatearStringFechaLocal(item.fecha);
+                const textoOpcion = `${item.nombre} (${item.tipo_persona}) - Depto ${item.destino} [${horaFormateada}]`;
+
                 const opt = document.createElement('option');
                 opt.value = item.id;
-                opt.textContent = `${item.nombre} (${item.tipo_persona}) - Depto ${item.destino}`;
-                select.appendChild(opt);
-            });
+                opt.textContent = textoOpcion;
+
+                if (fechaItemStr === fechaHoyStr) {
+                    selectHoy.appendChild(opt);
+                } else if (fechaItemStr === fechaAyerStr) {
+                    selectAyer.appendChild(opt);
+                } else if (fechaItemStr === fechaAnteayerStr) {
+                    selectAnteayer.appendChild(opt);
+                }
+            }
+
+            if(selectHoy.options.length <= 1) selectHoy.innerHTML = '<option value="">Sin registros para hoy</option>';
+            if(selectAyer.options.length <= 1) selectAyer.innerHTML = '<option value="">Sin registros para ayer</option>';
+            if(selectAnteayer.options.length <= 1) selectAnteayer.innerHTML = '<option value="">Sin registros para anteayer</option>';
+
+            actualizarBadges(null, listaSalidasCache.length, null);
         }
 
-        function completarDatosSalidaAcceso() {
-            const idSeleccionado = document.getElementById('selectSalidaActiva').value;
+        function seleccionarSalida(categoria) {
+            let idSeleccionado = '';
+            if (categoria === 'Hoy') {
+                idSeleccionado = document.getElementById('selectSalidaHoy').value;
+                document.getElementById('selectSalidaAyer').value = '';
+                document.getElementById('selectSalidaAnteayer').value = '';
+            } else if (categoria === 'Ayer') {
+                idSeleccionado = document.getElementById('selectSalidaAyer').value;
+                document.getElementById('selectSalidaHoy').value = '';
+                document.getElementById('selectSalidaAnteayer').value = '';
+            } else if (categoria === 'Anteayer') {
+                idSeleccionado = document.getElementById('selectSalidaAnteayer').value;
+                document.getElementById('selectSalidaHoy').value = '';
+                document.getElementById('selectSalidaAyer').value = '';
+            }
+
+            document.getElementById('selectSalidaActiva').value = idSeleccionado;
+
             const inputTipo = document.getElementById('sal-tipoPersona');
             const inputDoc = document.getElementById('sal-documento');
             const inputNombre = document.getElementById('sal-nombre');
@@ -841,26 +1437,23 @@
                 return;
             }
 
-            // 1. Insertar un NUEVO registro independiente para la Salida
-            const fechaHoraPeru = new Date().toLocaleString("sv-SE", { timeZone: "America/Lima" });
+            const fechaHoraPeru = obtenerFechaHoraPeru();
 
-    // 1. Insertar un NUEVO registro independiente para la Salida
-    const { error: errorInsert } = await _supabase.from('Visitas').insert([{
-        accion: 'SALIDA',
-        tipo_persona: registroPrevio.tipo_persona,
-        documento: registroPrevio.documento,
-        nombre: registroPrevio.nombre,
-        destino: registroPrevio.destino,
-        estado: 'SALIDA_REGISTRADA',
-        fecha: fechaHoraPeru // Añadimos la hora exacta de Perú
-    }]);
+            const { error: errorInsert } = await _supabase.from('Visitas').insert([{
+                accion: 'SALIDA',
+                tipo_persona: registroPrevio.tipo_persona,
+                documento: registroPrevio.documento,
+                nombre: registroPrevio.nombre,
+                destino: registroPrevio.destino,
+                estado: 'SALIDA_REGISTRADA',
+                fecha: fechaHoraPeru
+            }]);
 
             if (errorInsert) {
                 mostrarErrorTecnico("Error al registrar la salida: " + JSON.stringify(errorInsert, null, 2));
                 return;
             }
 
-            // 2. Marcar el registro de ingreso original como FINALIZADO para sacarlo de pendientes
             const { error: errorUpdate } = await _supabase.from('Visitas').update({ 
                 estado: 'FINALIZADO' 
             }).eq('id', id);
@@ -873,57 +1466,190 @@
             cargarSalidasActivas();
         }
 
-async function registrarPaquete(event) {
-    event.preventDefault();
-    const departamento = document.getElementById('paq-depto').value;
-    const destinatario = document.getElementById('paq-destinatario').value;
-    const repartidor = document.getElementById('paq-repartidor').value;
-    let courier = document.getElementById('paq-courier').value;
-    if (courier === 'Otro') {
-        courier = document.getElementById('paq-courier-otro').value;
-    }
-    const descripcion = document.getElementById('paq-descripcion').value;
-    const receptor = document.getElementById('paq-receptor').value;
-    
-   // Obtenemos la fecha y hora actual exacta de Perú
-    const fechaActual = new Date().toLocaleString("sv-SE", { timeZone: "America/Lima" });
+        async function registrarPaquete(event) {
+            event.preventDefault();
+            const departamento = document.getElementById('paq-depto').value;
+            const destinatario = document.getElementById('paq-destinatario').value;
+            const repartidor = document.getElementById('paq-repartidor').value;
+            let courier = document.getElementById('paq-courier').value;
+            if (courier === 'Otro') {
+                courier = document.getElementById('paq-courier-otro').value.trim();
+                if (!courier) {
+                    alert("Especifique el nombre de la empresa de courier.");
+                    return;
+                }
+            }
+            const descripcion = document.getElementById('paq-descripcion').value;
+            const receptor = document.getElementById('paq-receptor').value;
+            
+            const fechaActual = obtenerFechaHoraPeru();
 
-    const { error } = await _supabase.from('Paquetes').insert([{
-        departamento, 
-        destinatario, 
-        repartidor, 
-        courier, 
-        descripcion, 
-        receptor, 
-        estado: 'PENDIENTE',
-        fecha: fechaActual // <-- Enviamos la fecha actual explícitamente
-    }]);
+            const { error } = await _supabase.from('Paquetes').insert([{
+                departamento, 
+                destinatario, 
+                repartidor, 
+                courier, 
+                descripcion, 
+                receptor, 
+                estado: 'PENDIENTE',
+                fecha: fechaActual
+            }]);
 
-    if (error) {
-        mostrarErrorTecnico("Error en paquetes: " + JSON.stringify(error, null, 2));
-    } else {
-        mostrarAlertaExito();
-        document.getElementById('subFormRegPaquete').reset();
-        cargarPaquetesPendientes();
-    }
-}
-
-        async function cargarPaquetesPendientes() {
-            const select = document.getElementById('selectPaquetePendiente');
-            if(!select) return;
-            const { data, error } = await _supabase.from('Paquetes').select('*').eq('estado', 'PENDIENTE');
-
-            select.innerHTML = '<option value="">Seleccione paquete pendiente</option>';
-            if (error || !data || data.length === 0) return;
-
-            data.forEach(item => {
-                const opt = document.createElement('option');
-                opt.value = item.id;
-                opt.textContent = `Depto ${item.departamento} - ${item.destinatario} (${item.courier})`;
-                select.appendChild(opt);
-            });
+            if (error) {
+                mostrarErrorTecnico("Error en paquetes: " + JSON.stringify(error, null, 2));
+            } else {
+                mostrarAlertaExito();
+                document.getElementById('subFormRegPaquete').reset();
+                document.getElementById('contenedor-otro-courier').classList.add('hidden');
+                cargarPaquetesPendientes();
+            }
         }
 
+        async function cargarPaquetesPendientes() {
+            const selectHoy = document.getElementById('selectPaqHoy');
+            const selectAyer = document.getElementById('selectPaqAyer');
+            const selectAnteayer = document.getElementById('selectPaqAnteayer');
+            if(!selectHoy || !selectAyer || !selectAnteayer) return;
+
+            const { data, error } = await _supabase.from('Paquetes').select('*').eq('estado', 'PENDIENTE');
+
+            selectHoy.innerHTML = '<option value="">Seleccione paquete de hoy</option>';
+            selectAyer.innerHTML = '<option value="">Seleccione paquete de ayer</option>';
+            selectAnteayer.innerHTML = '<option value="">Seleccione paquete anterior</option>';
+            document.getElementById('selectPaquetePendiente').value = '';
+
+            if (error || !data || data.length === 0) {
+                actualizarBadges(null, null, 0);
+                return;
+            }
+
+            const ahoraPeruStr = obtenerFechaHoraPeru();
+            const fechaHoyStr = ahoraPeruStr.split('T')[0];
+
+            const ayerObj = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Lima" }));
+            ayerObj.setDate(ayerObj.getDate() - 1);
+            const fechaAyerStr = ayerObj.toLocaleDateString("sv-SE");
+
+            data.forEach(item => {
+                let fechaItemStr = '';
+                if (item.fecha) {
+                    fechaItemStr = item.fecha.split('T')[0];
+                }
+
+                const horaFormateada = formatearStringFechaLocal(item.fecha);
+                const opt = document.createElement('option');
+                opt.value = item.id;
+                opt.textContent = `Depto ${item.departamento} - ${item.destinatario} (${item.courier}) [${horaFormateada}]`;
+
+                if (fechaItemStr === fechaHoyStr) {
+                    selectHoy.appendChild(opt);
+                } else if (fechaItemStr === fechaAyerStr) {
+                    selectAyer.appendChild(opt);
+                } else {
+                    selectAnteayer.appendChild(opt);
+                }
+            });
+
+            if(selectHoy.options.length <= 1) selectHoy.innerHTML = '<option value="">Sin paquetes de hoy</option>';
+            if(selectAyer.options.length <= 1) selectAyer.innerHTML = '<option value="">Sin paquetes de ayer</option>';
+            if(selectAnteayer.options.length <= 1) selectAnteayer.innerHTML = '<option value="">Sin paquetes anteriores</option>';
+
+            actualizarBadges(null, null, data.length);
+        }
+
+        function seleccionarPaquetePendiente(categoria) {
+            let idSeleccionado = '';
+            if (categoria === 'Hoy') {
+                idSeleccionado = document.getElementById('selectPaqHoy').value;
+                document.getElementById('selectPaqAyer').value = '';
+                document.getElementById('selectPaqAnteayer').value = '';
+            } else if (categoria === 'Ayer') {
+                idSeleccionado = document.getElementById('selectPaqAyer').value;
+                document.getElementById('selectPaqHoy').value = '';
+                document.getElementById('selectPaqAnteayer').value = '';
+            } else if (categoria === 'Anteayer') {
+                idSeleccionado = document.getElementById('selectPaqAnteayer').value;
+                document.getElementById('selectPaqHoy').value = '';
+                document.getElementById('selectPaqAyer').value = '';
+            }
+
+            document.getElementById('selectPaquetePendiente').value = idSeleccionado;
+        }
+
+        async function registrarOcurrencia(event) {
+            event.preventDefault();
+            const categoria = document.getElementById('ocu-categoria').value;
+            const reportado_por = document.getElementById('ocu-reportador').value;
+            const descripcion = document.getElementById('ocu-descripcion').value.trim();
+
+            if (!reportado_por || !descripcion) {
+                alert("Complete todos los campos del formulario.");
+                return;
+            }
+
+            const fechaHoraPeru = obtenerFechaHoraPeru();
+
+            const { error } = await _supabase.from('Ocurrencias').insert([{
+                categoria,
+                descripcion,
+                reportado_por,
+                fecha: fechaHoraPeru
+            }]);
+
+            if (error) {
+                mostrarErrorTecnico("Error al registrar novedad: " + JSON.stringify(error, null, 2));
+            } else {
+                mostrarAlertaExito();
+                document.getElementById('formOcurrencia').reset();
+                cargarOcurrencias();
+            }
+        }
+
+        async function cargarOcurrencias() {
+            const divLista = document.getElementById('lista-ocurrencias');
+            if (!divLista) return;
+
+            divLista.innerHTML = `<p class="text-center text-xs text-slate-500">Cargando ocurrencias...</p>`;
+
+            const { data, error } = await _supabase
+                .from('Ocurrencias')
+                .select('*')
+                .order('fecha', { ascending: false })
+                .limit(50);
+
+            if (error) {
+                divLista.innerHTML = `<p class="text-center text-xs text-red-400">Error: ${error.message}</p>`;
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                divLista.innerHTML = `<p class="text-center text-xs text-slate-500">No hay ocurrencias registradas en el sistema.</p>`;
+                return;
+            }
+
+            divLista.innerHTML = '';
+            data.forEach(item => {
+                const fechaStr = formatearStringFechaLocal(item.fecha);
+                
+                let colorBadge = "bg-slate-800 text-slate-300 border-slate-700";
+                if (item.categoria === 'Emergencia') colorBadge = "bg-red-950 text-red-400 border-red-500/40";
+                else if (item.categoria === 'Reclamo') colorBadge = "bg-amber-950 text-amber-400 border-amber-500/40";
+                else if (item.categoria === 'Seguridad') colorBadge = "bg-blue-950 text-blue-400 border-blue-500/40";
+                else if (item.categoria === 'Mantenimiento') colorBadge = "bg-purple-950 text-purple-400 border-purple-500/40";
+
+                const card = document.createElement('div');
+                card.className = "bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-1";
+                card.innerHTML = `
+                    <div class="flex justify-between items-center text-[10px]">
+                        <span class="px-2 py-0.5 rounded-full border ${colorBadge} font-bold">${item.categoria}</span>
+                        <span class="text-slate-500">${fechaStr}</span>
+                    </div>
+                    <p class="text-xs text-slate-200 font-medium pt-1">${item.descripcion}</p>
+                    <div class="text-[10px] text-slate-500 pt-0.5">Reportado por: <span class="text-amber-400 font-semibold">${item.reportado_por}</span></div>
+                `;
+                divLista.appendChild(card);
+            });
+        }
 
         async function registrarNuevoTrabajador(event) {
             event.preventDefault();
@@ -931,7 +1657,7 @@ async function registrarPaquete(event) {
             const nombre = document.getElementById('tr-nombre').value.trim();
             const cargo = document.getElementById('tr-cargo').value;
 
-            const { error } = await _supabase.from('Trabajadores').insert([{ documento, nombre, cargo }]);
+            const { error } = await _supabase.from('Trabajadores').insert([{ documento, nombre, cargo, estado: 'ACTIVO' }]);
             if (error) {
                 mostrarErrorTecnico("Error al guardar trabajador: " + JSON.stringify(error, null, 2));
             } else {
@@ -940,33 +1666,44 @@ async function registrarPaquete(event) {
                 cargarTrabajadores();
             }
         }
-async function entregarPaqueteSeleccionado() {
-    const id = document.getElementById('selectPaquetePendiente').value;
-    const quienRetira = document.getElementById('paq-quien-retira').value;
 
-    if (!id || !quienRetira) {
-        alert("Complete los campos requeridos.");
-        return;
-    }
+        async function entregarPaqueteSeleccionado() {
+            const id = document.getElementById('selectPaquetePendiente').value;
+            const quienRetira = document.getElementById('paq-quien-retira').value;
+            const trabajadorEntrega = document.getElementById('paq-trabajador-entrega').value;
 
-    // Generamos la fecha con hora local de Perú en formato de 24 horas exacto (sin a.m./p.m.)
-    const ahora = new Date();
-    const fechaHoraPeru = ahora.toLocaleString("sv-SE", { timeZone: "America/Lima" });
+            if (!id || !quienRetira || !trabajadorEntrega) {
+                alert("Complete todos los campos requeridos.");
+                return;
+            }
 
-    const { error } = await _supabase.from('Paquetes').update({
-        estado: 'ENTREGADO',
-        quien_retira: quienRetira,
-        fecha_entrega: fechaHoraPeru
-    }).eq('id', id);
+            const fechaHoraPeru = obtenerFechaHoraPeru();
 
-    if (error) {
-        mostrarErrorTecnico("Error al entregar paquete: " + JSON.stringify(error, null, 2));
-    } else {
-        mostrarAlertaExito();
-        cargarPaquetesPendientes();
-    }
-}
-        // HISTORIAL CORREGIDO
+            const { error } = await _supabase.from('Paquetes').update({
+                estado: 'ENTREGADO',
+                quien_retira: quienRetira,
+                fecha_entrega: fechaHoraPeru
+            }).eq('id', id);
+
+            if (error) {
+                mostrarErrorTecnico("Error al entregar paquete: " + JSON.stringify(error, null, 2));
+            } else {
+                mostrarAlertaExito();
+                document.getElementById('paq-quien-retira').value = '';
+                cargarPaquetesPendientes();
+            }
+        }
+
+        function validarRangoFechas() {
+            const inputDesde = document.getElementById('filtro-desde');
+            const inputHasta = document.getElementById('filtro-hasta');
+
+            if (inputDesde.value && inputHasta.value && inputDesde.value > inputHasta.value) {
+                alert("La fecha 'Desde' no puede ser posterior a la fecha 'Hasta'.");
+                inputDesde.value = inputHasta.value;
+            }
+        }
+
         async function cargarHistorial() {
             const tablaSeleccionada = document.getElementById('historial-tabla').value;
             const tbody = document.getElementById('historial-resultados');
@@ -974,64 +1711,125 @@ async function entregarPaqueteSeleccionado() {
             const fechaHasta = document.getElementById('filtro-hasta').value;
             
             if(!tbody) return;
-            tbody.innerHTML = `<tr><td colspan="2" class="p-4 text-center text-gray-500">Cargando registros...</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="2" class="p-4 text-center text-slate-500">Cargando registros...</td></tr>`;
 
-            let nombreTabla = tablaSeleccionada;
-            if (tablaSeleccionada === 'Paquetes Recibidos') {
-                nombreTabla = 'Paquetes';
+            let query = _supabase.from(tablaSeleccionada).select('*').order('fecha', { ascending: false });
+
+            let hastaFiltro = fechaHasta;
+            if (!hastaFiltro) {
+                hastaFiltro = obtenerFechaHoraPeru().split('T')[0];
             }
-
-            // CORREGIDO: Se cambia 'created_at' por 'fecha' ya que es la columna existente en la base de datos
-            let columnaOrden = 'fecha';
-            let query = _supabase.from(nombreTabla).select('*').order(columnaOrden, { ascending: false });
 
             if (fechaDesde) {
-                query = query.gte(columnaOrden, `${fechaDesde}T00:00:00`);
+                query = query.gte('fecha', `${fechaDesde}T00:00:00`);
             }
-            if (fechaHasta) {
-                query = query.lte(columnaOrden, `${fechaHasta}T23:59:59`);
+            if (hastaFiltro) {
+                query = query.lte('fecha', `${hastaFiltro}T23:59:59`);
             }
 
-            const { data, error } = await query.limit(100);
+            const { data, error } = await query.limit(200);
 
             if (error) {
-                console.error("Error al consultar historial:", error);
-                tbody.innerHTML = `<tr><td colspan="2" class="p-4 text-center text-red-500">Error: ${error.message} (Código: ${error.code})</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="2" class="p-4 text-center text-red-400">Error: ${error.message}</td></tr>`;
+                listaHistorialCache = [];
                 return;
             }
 
             if (!data || data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="2" class="p-4 text-center text-gray-500">No hay registros para el rango de fechas seleccionado.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="2" class="p-4 text-center text-slate-500">No hay registros para las fechas seleccionadas.</td></tr>`;
+                listaHistorialCache = [];
                 return;
             }
 
-            tbody.innerHTML = '';
-            data.forEach(row => {
-                const tr = document.createElement('tr');
-                tr.className = "border-b hover:bg-slate-50";
+            listaHistorialCache = data;
+            renderizarTablaHistorial(listaHistorialCache);
+        }
 
-                let fechaStr = "Fecha no registrada";
-                const campoFecha = row.fecha; // CORREGIDO: Uso de la columna fecha
-                if(campoFecha) {
-                    fechaStr = new Date(campoFecha).toLocaleString();
-                }
+        function renderizarTablaHistorial(datos) {
+            const tablaSeleccionada = document.getElementById('historial-tabla').value;
+            const tbody = document.getElementById('historial-resultados');
+            tbody.innerHTML = '';
+
+            if (datos.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="2" class="p-4 text-center text-slate-500">Sin coincidencias encontradas.</td></tr>`;
+                return;
+            }
+
+            datos.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-slate-800 hover:bg-slate-900/50";
+
+                const fechaStr = formatearStringFechaLocal(row.fecha);
 
                 let detalleHtml = "";
                 if(tablaSeleccionada === 'Visitas') {
-                    detalleHtml = `<b>${row.accion || ''}</b> - ${row.tipo_persona || ''}: <b>${row.nombre || ''}</b> (${row.documento || ''})<br><span class="text-gray-500">Destino: Depto ${row.destino || ''}</span>`;
+                    detalleHtml = `<b>${row.accion || ''}</b> - ${row.tipo_persona || ''}: <b>${row.nombre || ''}</b> (${row.documento || ''})<br><span class="text-slate-500">Destino: Depto ${row.destino || ''}</span>`;
                 } else if(tablaSeleccionada === 'Asistencia') {
-                    detalleHtml = `<b>${row.accion || ''}</b> - <b>${row.nombre || ''}</b> (${row.cargo || ''})<br><span class="text-gray-500">Doc: ${row.documento || ''} - Turno: ${row.turno || ''}</span>`;
+                    detalleHtml = `<b>${row.accion || ''}</b> - <b>${row.nombre || ''}</b> (${row.cargo || ''})<br><span class="text-slate-500">Doc: ${row.documento || ''} - Turno: ${row.turno || ''}</span>`;
                 } else if(tablaSeleccionada === 'Paquetes') {
-                    let estadoTxt = row.estado === 'ENTREGADO' ? `<span class="text-emerald-600 font-bold">ENTREGADO</span> (Retiró: ${row.quien_retira || 'N/D'})` : `<span class="text-amber-600 font-bold">PENDIENTE</span>`;
-                    detalleHtml = `Depto <b>${row.departamento || ''}</b> - Para: <b>${row.destinatario || ''}</b><br><span class="text-gray-500">Courier: ${row.courier || ''} (${row.descripcion || ''})</span><br>${estadoTxt}`;
+                    let estadoTxt = row.estado === 'ENTREGADO' ? `<span class="text-emerald-400 font-bold">ENTREGADO</span> (Retiró: ${row.quien_retira || 'N/D'})` : `<span class="text-amber-400 font-bold">PENDIENTE</span>`;
+                    detalleHtml = `Depto <b>${row.departamento || ''}</b> - Para: <b>${row.destinatario || ''}</b><br><span class="text-slate-500">Courier: ${row.courier || ''} (${row.descripcion || ''})</span><br>${estadoTxt}`;
+                } else if(tablaSeleccionada === 'Ocurrencias') {
+                    detalleHtml = `<span class="font-bold text-amber-400">[${row.categoria || ''}]</span> ${row.descripcion || ''}<br><span class="text-slate-500">Reportó: ${row.reportado_por || ''}</span>`;
                 }
 
                 tr.innerHTML = `
-                    <td class="p-2 border align-top text-gray-600 whitespace-nowrap">${fechaStr}</td>
-                    <td class="p-2 border align-top">${detalleHtml}</td>
+                    <td class="p-2 border border-slate-800 align-top text-slate-400 whitespace-nowrap">${fechaStr}</td>
+                    <td class="p-2 border border-slate-800 align-top">${detalleHtml}</td>
                 `;
                 tbody.appendChild(tr);
             });
+        }
+
+        function filtrarHistorialEnVivo() {
+            const texto = document.getElementById('filtro-busqueda').value.toLowerCase().trim();
+            if (!texto) {
+                renderizarTablaHistorial(listaHistorialCache);
+                return;
+            }
+
+            const filtrados = listaHistorialCache.filter(row => {
+                const jsonStr = JSON.stringify(row).toLowerCase();
+                return jsonStr.includes(texto);
+            });
+
+            renderizarTablaHistorial(filtrados);
+        }
+
+        function exportarHistorialCSV() {
+            if (!listaHistorialCache || listaHistorialCache.length === 0) {
+                alert("No hay registros en el historial para exportar.");
+                return;
+            }
+
+            const modulo = document.getElementById('historial-tabla').value;
+            const llaves = Object.keys(listaHistorialCache[0]);
+
+            let csvContent = "\uFEFF";
+            csvContent += llaves.join(";") + "\n";
+
+            listaHistorialCache.forEach(item => {
+                const fila = llaves.map(key => {
+                    let val = item[key] !== null && item[key] !== undefined ? String(item[key]) : "";
+                    if (key === 'fecha') {
+                        val = formatearStringFechaLocal(val);
+                    }
+                    val = val.replace(/"/g, '""');
+                    return `"${val}"`;
+                });
+                csvContent += fila.join(";") + "\n";
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            const fechaHoy = obtenerFechaHoraPeru().split('T')[0];
+            
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Reporte_${modulo}_ResidencialLit280_${fechaHoy}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
         }
 
         function mostrarAlertaExito() {
